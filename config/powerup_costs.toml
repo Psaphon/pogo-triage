@@ -117,7 +117,7 @@ levels = [
 ]
 
 [multipliers]
-# Applied per power-up step, then rounded half up. XL Candy follows the Candy multiplier.
+# Applied per power-up step, then rounded up. XL Candy follows the Candy multiplier.
 # shadow: +20% Stardust and Candy. purified: -10% Stardust and Candy. lucky: -50% Stardust.
 shadow = { stardust = 1.2, candy = 1.2, xl_candy = 1.2 }
 purified = { stardust = 0.9, candy = 0.9, xl_candy = 0.9 }

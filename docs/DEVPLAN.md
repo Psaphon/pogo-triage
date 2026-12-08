@@ -185,7 +185,7 @@ Base stats (including mega forms), moves, CP/IV math, and power-up cost tables.
 
 **Branch:** `feature/scoring-engine`
 **Depends on:** pokegenie-csv-parser, game-data-and-cost-model
-**Status:** Held (deps)
+**Status:** Not Started
 **Requires:** ai
 
 ### Goal

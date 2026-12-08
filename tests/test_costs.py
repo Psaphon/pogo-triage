@@ -83,7 +83,6 @@ def test_shadow_costs_twenty_percent_more():
     base, shadow = cost_to_level(1, 40), cost_to_level(1, 40, shadow=True)
     assert shadow.stardust == 324_000
     assert shadow.candy > base.candy
-    assert abs(shadow.candy - base.candy * 1.2) < base.candy * 0.05
     assert cost_to_level(40, 50, shadow=True).xl_candy > 296
 
 
@@ -91,16 +90,25 @@ def test_purified_costs_ten_percent_less():
     base, purified = cost_to_level(1, 40), cost_to_level(1, 40, purified=True)
     assert purified.stardust == 243_000
     assert purified.candy < base.candy
-    assert abs(purified.candy - base.candy * 0.9) < base.candy * 0.05
 
 
-def test_multipliers_apply_per_step_with_half_up_rounding():
-    # One 1-Candy step: 1 * 1.2 = 1.2 -> 1 and 1 * 0.9 = 0.9 -> 1.
-    assert cost_to_level(1, 1.5, shadow=True).candy == 1
+def test_multipliers_round_up_per_step():
+    # One 1-Candy step: 1 * 1.2 = 1.2 -> 2 and 1 * 0.9 = 0.9 -> 1.
+    assert cost_to_level(1, 1.5, shadow=True).candy == 2
     assert cost_to_level(1, 1.5, purified=True).candy == 1
-    # 15 Candy step: 15 * 1.2 = 18, 15 * 0.9 = 13.5 -> 14.
-    assert cost_to_level(39.5, 40, shadow=True).candy == 18
-    assert cost_to_level(39.5, 40, purified=True).candy == 14
+    # 12 XL Candy step: 12 * 1.2 = 14.4 -> 15, 12 * 0.9 = 10.8 -> 11.
+    assert cost_to_level(42, 42.5, shadow=True).xl_candy == 15
+    assert cost_to_level(42, 42.5, purified=True).xl_candy == 11
+
+
+# Published 20->50 totals: https://www.dittobase.com/pokemon-go/power-up-calculator
+# (the XL Candy totals also appear on Pokemon GO Hub). Half-up rounding gives lower ones.
+@pytest.mark.parametrize(
+    ("kind", "candy", "xl_candy"), [("shadow", 312, 360), ("purified", 238, 272)]
+)
+def test_shadow_and_purified_match_published_totals(kind, candy, xl_candy):
+    cost = cost_to_level(20, 50, **{kind: True})
+    assert (cost.candy, cost.xl_candy) == (candy, xl_candy)
 
 
 def test_shadow_and_lucky_combine():

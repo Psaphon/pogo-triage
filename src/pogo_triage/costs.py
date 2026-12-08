@@ -3,7 +3,7 @@
 import os
 import tomllib
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, Decimal
 from functools import lru_cache
 from math import floor, sqrt
 from pathlib import Path
@@ -106,7 +106,7 @@ def cp(
 
 
 def _scale(amount: int, factor: Decimal) -> int:
-    return int((Decimal(amount) * factor).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+    return int((Decimal(amount) * factor).quantize(Decimal(1), rounding=ROUND_CEILING))
 
 
 def cost_to_level(
@@ -120,7 +120,7 @@ def cost_to_level(
 ) -> PowerUpCost:
     """Total Stardust, Candy and XL Candy to power up from `current` to `target`.
 
-    Multipliers apply to each power-up step and are rounded half up, as the game does per step.
+    Multipliers apply to each power-up step and are rounded up, as the game does per step.
     """
     if shadow and purified:
         raise CostError("a Pokemon cannot be both shadow and purified")
