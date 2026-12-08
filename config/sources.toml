@@ -8,3 +8,7 @@ great = "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/ranking
 ultra = "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings/all/overall/rankings-2500.json"
 # POGO_PVPOKE_MASTER_URL
 master = "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/rankings/all/overall/rankings-10000.json"
+
+[gamemaster]
+# POGO_GAMEMASTER_URL
+url = "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json"

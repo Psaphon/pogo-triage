@@ -1,0 +1,124 @@
+# Power-up cost table, CP multipliers and cost multipliers.
+#
+# Sources (all public, cross-checked against each other):
+#   - Pokemon GO Hub power-up and CP multiplier tables (pokemongohub.net)
+#   - Pokemon GO API (pogoapi.net): pokemon_powerup_requirements.json, cp_multiplier.json
+#   - Published totals: level 1->40 = 270,000 Stardust + 304 Candy; level 40->50 = 250,000
+#     Stardust + 296 XL Candy; level 1->50 = 520,000 Stardust (asserted in tests/test_costs.py).
+# CP multipliers are rounded to 8 decimals. pogoapi stops at level 45; levels 45.5-50 follow
+# the published +0.0025 per half-level progression, ending at 0.84029999 for level 50.
+#
+# A game change is a config edit: update a row or a multiplier here, no code change.
+# Override the file location with POGO_POWERUP_COSTS_CONFIG.
+#
+# Each `levels` row is a half-level step. `stardust`, `candy` and `xl_candy` are the cost to
+# power up FROM that level to the next half level; level 50 is the cap, so its costs are 0.
+
+levels = [
+  { level = 1.0, cp_multiplier = 0.094, stardust = 200, candy = 1, xl_candy = 0 },
+  { level = 1.5, cp_multiplier = 0.13513743, stardust = 200, candy = 1, xl_candy = 0 },
+  { level = 2.0, cp_multiplier = 0.16639787, stardust = 200, candy = 1, xl_candy = 0 },
+  { level = 2.5, cp_multiplier = 0.19265091, stardust = 200, candy = 1, xl_candy = 0 },
+  { level = 3.0, cp_multiplier = 0.21573247, stardust = 400, candy = 1, xl_candy = 0 },
+  { level = 3.5, cp_multiplier = 0.23657265, stardust = 400, candy = 1, xl_candy = 0 },
+  { level = 4.0, cp_multiplier = 0.25572005, stardust = 400, candy = 1, xl_candy = 0 },
+  { level = 4.5, cp_multiplier = 0.27353038, stardust = 400, candy = 1, xl_candy = 0 },
+  { level = 5.0, cp_multiplier = 0.29024988, stardust = 600, candy = 1, xl_candy = 0 },
+  { level = 5.5, cp_multiplier = 0.30605738, stardust = 600, candy = 1, xl_candy = 0 },
+  { level = 6.0, cp_multiplier = 0.3210876, stardust = 600, candy = 1, xl_candy = 0 },
+  { level = 6.5, cp_multiplier = 0.33544503, stardust = 600, candy = 1, xl_candy = 0 },
+  { level = 7.0, cp_multiplier = 0.34921268, stardust = 800, candy = 1, xl_candy = 0 },
+  { level = 7.5, cp_multiplier = 0.36245774, stardust = 800, candy = 1, xl_candy = 0 },
+  { level = 8.0, cp_multiplier = 0.37523559, stardust = 800, candy = 1, xl_candy = 0 },
+  { level = 8.5, cp_multiplier = 0.38759241, stardust = 800, candy = 1, xl_candy = 0 },
+  { level = 9.0, cp_multiplier = 0.39956728, stardust = 1000, candy = 1, xl_candy = 0 },
+  { level = 9.5, cp_multiplier = 0.41119355, stardust = 1000, candy = 1, xl_candy = 0 },
+  { level = 10.0, cp_multiplier = 0.42250001, stardust = 1000, candy = 1, xl_candy = 0 },
+  { level = 10.5, cp_multiplier = 0.43292641, stardust = 1000, candy = 1, xl_candy = 0 },
+  { level = 11.0, cp_multiplier = 0.44310755, stardust = 1300, candy = 2, xl_candy = 0 },
+  { level = 11.5, cp_multiplier = 0.45305995, stardust = 1300, candy = 2, xl_candy = 0 },
+  { level = 12.0, cp_multiplier = 0.46279839, stardust = 1300, candy = 2, xl_candy = 0 },
+  { level = 12.5, cp_multiplier = 0.47233608, stardust = 1300, candy = 2, xl_candy = 0 },
+  { level = 13.0, cp_multiplier = 0.48168495, stardust = 1600, candy = 2, xl_candy = 0 },
+  { level = 13.5, cp_multiplier = 0.49085581, stardust = 1600, candy = 2, xl_candy = 0 },
+  { level = 14.0, cp_multiplier = 0.49985844, stardust = 1600, candy = 2, xl_candy = 0 },
+  { level = 14.5, cp_multiplier = 0.50870176, stardust = 1600, candy = 2, xl_candy = 0 },
+  { level = 15.0, cp_multiplier = 0.51739395, stardust = 1900, candy = 2, xl_candy = 0 },
+  { level = 15.5, cp_multiplier = 0.52594251, stardust = 1900, candy = 2, xl_candy = 0 },
+  { level = 16.0, cp_multiplier = 0.53435433, stardust = 1900, candy = 2, xl_candy = 0 },
+  { level = 16.5, cp_multiplier = 0.54263576, stardust = 1900, candy = 2, xl_candy = 0 },
+  { level = 17.0, cp_multiplier = 0.55079269, stardust = 2200, candy = 2, xl_candy = 0 },
+  { level = 17.5, cp_multiplier = 0.5588306, stardust = 2200, candy = 2, xl_candy = 0 },
+  { level = 18.0, cp_multiplier = 0.56675452, stardust = 2200, candy = 2, xl_candy = 0 },
+  { level = 18.5, cp_multiplier = 0.57456915, stardust = 2200, candy = 2, xl_candy = 0 },
+  { level = 19.0, cp_multiplier = 0.58227891, stardust = 2500, candy = 2, xl_candy = 0 },
+  { level = 19.5, cp_multiplier = 0.58988791, stardust = 2500, candy = 2, xl_candy = 0 },
+  { level = 20.0, cp_multiplier = 0.59740001, stardust = 2500, candy = 2, xl_candy = 0 },
+  { level = 20.5, cp_multiplier = 0.60482366, stardust = 2500, candy = 2, xl_candy = 0 },
+  { level = 21.0, cp_multiplier = 0.61215729, stardust = 3000, candy = 3, xl_candy = 0 },
+  { level = 21.5, cp_multiplier = 0.61940411, stardust = 3000, candy = 3, xl_candy = 0 },
+  { level = 22.0, cp_multiplier = 0.62656713, stardust = 3000, candy = 3, xl_candy = 0 },
+  { level = 22.5, cp_multiplier = 0.63364918, stardust = 3000, candy = 3, xl_candy = 0 },
+  { level = 23.0, cp_multiplier = 0.64065295, stardust = 3500, candy = 3, xl_candy = 0 },
+  { level = 23.5, cp_multiplier = 0.64758097, stardust = 3500, candy = 3, xl_candy = 0 },
+  { level = 24.0, cp_multiplier = 0.65443563, stardust = 3500, candy = 3, xl_candy = 0 },
+  { level = 24.5, cp_multiplier = 0.66121927, stardust = 3500, candy = 3, xl_candy = 0 },
+  { level = 25.0, cp_multiplier = 0.667934, stardust = 4000, candy = 3, xl_candy = 0 },
+  { level = 25.5, cp_multiplier = 0.6745819, stardust = 4000, candy = 3, xl_candy = 0 },
+  { level = 26.0, cp_multiplier = 0.68116492, stardust = 4000, candy = 4, xl_candy = 0 },
+  { level = 26.5, cp_multiplier = 0.68768491, stardust = 4000, candy = 4, xl_candy = 0 },
+  { level = 27.0, cp_multiplier = 0.69414365, stardust = 4500, candy = 4, xl_candy = 0 },
+  { level = 27.5, cp_multiplier = 0.7005429, stardust = 4500, candy = 4, xl_candy = 0 },
+  { level = 28.0, cp_multiplier = 0.70688421, stardust = 4500, candy = 4, xl_candy = 0 },
+  { level = 28.5, cp_multiplier = 0.7131691, stardust = 4500, candy = 4, xl_candy = 0 },
+  { level = 29.0, cp_multiplier = 0.71939909, stardust = 5000, candy = 4, xl_candy = 0 },
+  { level = 29.5, cp_multiplier = 0.72557561, stardust = 5000, candy = 4, xl_candy = 0 },
+  { level = 30.0, cp_multiplier = 0.7317, stardust = 5000, candy = 4, xl_candy = 0 },
+  { level = 30.5, cp_multiplier = 0.73474102, stardust = 5000, candy = 4, xl_candy = 0 },
+  { level = 31.0, cp_multiplier = 0.73776948, stardust = 6000, candy = 6, xl_candy = 0 },
+  { level = 31.5, cp_multiplier = 0.74078558, stardust = 6000, candy = 6, xl_candy = 0 },
+  { level = 32.0, cp_multiplier = 0.74378943, stardust = 6000, candy = 6, xl_candy = 0 },
+  { level = 32.5, cp_multiplier = 0.74678122, stardust = 6000, candy = 6, xl_candy = 0 },
+  { level = 33.0, cp_multiplier = 0.74976104, stardust = 7000, candy = 8, xl_candy = 0 },
+  { level = 33.5, cp_multiplier = 0.7527291, stardust = 7000, candy = 8, xl_candy = 0 },
+  { level = 34.0, cp_multiplier = 0.75568551, stardust = 7000, candy = 8, xl_candy = 0 },
+  { level = 34.5, cp_multiplier = 0.75863037, stardust = 7000, candy = 8, xl_candy = 0 },
+  { level = 35.0, cp_multiplier = 0.76156384, stardust = 8000, candy = 10, xl_candy = 0 },
+  { level = 35.5, cp_multiplier = 0.76448607, stardust = 8000, candy = 10, xl_candy = 0 },
+  { level = 36.0, cp_multiplier = 0.76739717, stardust = 8000, candy = 10, xl_candy = 0 },
+  { level = 36.5, cp_multiplier = 0.77029727, stardust = 8000, candy = 10, xl_candy = 0 },
+  { level = 37.0, cp_multiplier = 0.7731865, stardust = 9000, candy = 12, xl_candy = 0 },
+  { level = 37.5, cp_multiplier = 0.77606495, stardust = 9000, candy = 12, xl_candy = 0 },
+  { level = 38.0, cp_multiplier = 0.77893275, stardust = 9000, candy = 12, xl_candy = 0 },
+  { level = 38.5, cp_multiplier = 0.78179006, stardust = 9000, candy = 12, xl_candy = 0 },
+  { level = 39.0, cp_multiplier = 0.78463697, stardust = 10000, candy = 15, xl_candy = 0 },
+  { level = 39.5, cp_multiplier = 0.78747358, stardust = 10000, candy = 15, xl_candy = 0 },
+  { level = 40.0, cp_multiplier = 0.79030001, stardust = 10000, candy = 0, xl_candy = 10 },
+  { level = 40.5, cp_multiplier = 0.79280001, stardust = 10000, candy = 0, xl_candy = 10 },
+  { level = 41.0, cp_multiplier = 0.79530001, stardust = 11000, candy = 0, xl_candy = 10 },
+  { level = 41.5, cp_multiplier = 0.79780001, stardust = 11000, candy = 0, xl_candy = 10 },
+  { level = 42.0, cp_multiplier = 0.8003, stardust = 11000, candy = 0, xl_candy = 12 },
+  { level = 42.5, cp_multiplier = 0.8028, stardust = 11000, candy = 0, xl_candy = 12 },
+  { level = 43.0, cp_multiplier = 0.8053, stardust = 12000, candy = 0, xl_candy = 12 },
+  { level = 43.5, cp_multiplier = 0.8078, stardust = 12000, candy = 0, xl_candy = 12 },
+  { level = 44.0, cp_multiplier = 0.81029999, stardust = 12000, candy = 0, xl_candy = 15 },
+  { level = 44.5, cp_multiplier = 0.81279999, stardust = 12000, candy = 0, xl_candy = 15 },
+  { level = 45.0, cp_multiplier = 0.81529999, stardust = 13000, candy = 0, xl_candy = 15 },
+  { level = 45.5, cp_multiplier = 0.81779999, stardust = 13000, candy = 0, xl_candy = 15 },
+  { level = 46.0, cp_multiplier = 0.82029999, stardust = 13000, candy = 0, xl_candy = 17 },
+  { level = 46.5, cp_multiplier = 0.82279999, stardust = 13000, candy = 0, xl_candy = 17 },
+  { level = 47.0, cp_multiplier = 0.82529999, stardust = 14000, candy = 0, xl_candy = 17 },
+  { level = 47.5, cp_multiplier = 0.82779999, stardust = 14000, candy = 0, xl_candy = 17 },
+  { level = 48.0, cp_multiplier = 0.83029999, stardust = 14000, candy = 0, xl_candy = 20 },
+  { level = 48.5, cp_multiplier = 0.83279999, stardust = 14000, candy = 0, xl_candy = 20 },
+  { level = 49.0, cp_multiplier = 0.83529999, stardust = 15000, candy = 0, xl_candy = 20 },
+  { level = 49.5, cp_multiplier = 0.83779999, stardust = 15000, candy = 0, xl_candy = 20 },
+  { level = 50.0, cp_multiplier = 0.84029999, stardust = 0, candy = 0, xl_candy = 0 },
+]
+
+[multipliers]
+# Applied per power-up step, then rounded up. XL Candy follows the Candy multiplier.
+# shadow: +20% Stardust and Candy. purified: -10% Stardust and Candy. lucky: -50% Stardust.
+shadow = { stardust = 1.2, candy = 1.2, xl_candy = 1.2 }
+purified = { stardust = 0.9, candy = 0.9, xl_candy = 0.9 }
+lucky = { stardust = 0.5, candy = 1.0, xl_candy = 1.0 }

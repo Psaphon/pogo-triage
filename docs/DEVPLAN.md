@@ -146,7 +146,7 @@ Fetch, validate and cache PvPoke Great, Ultra and Master League rankings.
 
 **Branch:** `feature/game-data-and-cost-model`
 **Depends on:** pvpoke-rankings-ingest
-**Status:** Not Started
+**Status:** Merged (#7)
 **Requires:** ai
 
 ### Goal
@@ -185,7 +185,7 @@ Base stats (including mega forms), moves, CP/IV math, and power-up cost tables.
 
 **Branch:** `feature/scoring-engine`
 **Depends on:** pokegenie-csv-parser, game-data-and-cost-model
-**Status:** Held (deps)
+**Status:** Not Started
 **Requires:** ai
 
 ### Goal
