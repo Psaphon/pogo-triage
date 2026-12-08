@@ -146,7 +146,7 @@ Fetch, validate and cache PvPoke Great, Ultra and Master League rankings.
 
 **Branch:** `feature/game-data-and-cost-model`
 **Depends on:** pvpoke-rankings-ingest
-**Status:** Held (deps)
+**Status:** Not Started
 **Requires:** ai
 
 ### Goal
