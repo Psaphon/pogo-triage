@@ -225,7 +225,7 @@ Per-Pokémon scores for raids, gym defense and three PvP leagues, a weighted com
 
 **Branch:** `feature/verdicts-and-safeguards`
 **Depends on:** scoring-engine
-**Status:** Held (deps)
+**Status:** Not Started
 **Requires:** ai
 
 ### Goal
