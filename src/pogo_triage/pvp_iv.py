@@ -63,7 +63,9 @@ class IvRanker:
         mult = self.table.cp_multipliers[level]
         atk, defense, sta = ivs
         hp = max(10, floor((species.stamina + sta) * mult))
-        return (species.attack + atk) * mult * (species.defense + defense) * mult * hp
+        # Multiply the integers first and apply the multiplier once, so spreads with equal products
+        # get bit-identical floats and genuinely share a rank (float order would split ties).
+        return (species.attack + atk) * (species.defense + defense) * hp * (mult * mult)
 
     def _ranking(self, species: BaseStats, cap: int | None) -> tuple:
         key = (species.attack, species.defense, species.stamina, cap)

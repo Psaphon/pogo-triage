@@ -1,3 +1,6 @@
+import itertools
+import math
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -57,3 +60,44 @@ def test_max_level_limits_the_search():
 def test_rejects_bad_ivs():
     with pytest.raises(ValueError, match="IVs"):
         RANKER.rank(AZUMARILL, (16, 0, 0), 1500)
+
+
+class _Stats:
+    def __init__(self, attack: int, defense: int, stamina: int) -> None:
+        self.attack, self.defense, self.stamina = attack, defense, stamina
+
+
+def _exact_ranks(species: _Stats, cap: int) -> dict[tuple[int, int, int], int]:
+    """Independent reference: exact rational stat products, so ties are exact."""
+    table = RANKER.table
+    levels = sorted(lv for lv in table.cp_multipliers if lv <= RANKER.max_level)
+    products = {}
+    for ivs in itertools.product(range(16), repeat=3):
+        atk, dfn, sta = (
+            base + iv
+            for base, iv in zip(
+                (species.attack, species.defense, species.stamina), ivs, strict=True
+            )
+        )
+        best = None
+        for lv in levels:
+            mult = table.cp_multipliers[lv]
+            if max(10, math.floor(atk * math.sqrt(dfn * sta) * mult * mult / 10)) > cap:
+                break
+            hp = max(10, math.floor(sta * mult))
+            best = Fraction(atk * dfn * hp) * Fraction(mult) ** 2
+        products[ivs] = best
+    ordered = sorted(products.values(), reverse=True)
+    return {ivs: ordered.index(value) + 1 for ivs, value in products.items()}
+
+
+@pytest.mark.parametrize(
+    ("stats", "cap"),
+    [(_Stats(121, 152, 155), 1500), (_Stats(143, 285, 190), 2500)],
+)
+def test_ranks_match_exact_reference_including_ties(stats, cap):
+    expected = _exact_ranks(stats, cap)
+    mismatched = [
+        ivs for ivs, rank in expected.items() if RANKER.rank(stats, ivs, cap).rank != rank
+    ]
+    assert mismatched == []
