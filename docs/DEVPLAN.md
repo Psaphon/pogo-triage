@@ -185,7 +185,7 @@ Base stats (including mega forms), moves, CP/IV math, and power-up cost tables.
 
 **Branch:** `feature/scoring-engine`
 **Depends on:** pokegenie-csv-parser, game-data-and-cost-model
-**Status:** Not Started
+**Status:** In Progress
 **Requires:** ai
 
 ### Goal
@@ -194,14 +194,14 @@ Per-Pokémon scores for raids, gym defense and three PvP leagues, a weighted com
 
 ### Acceptance Criteria
 
-- [ ] `pogo-triage score --input tests/fixtures/pokegenie_sample.csv --offline --json out.json` exits 0 and writes, for every record, `raid`, `gym`, `great`, `ultra`, `master`, `composite` and `mega_potential`
-- [ ] Ordering checks on fixture records: a known top-tier raid attacker outscores a known weak species on `raid`, and a shadow copy outscores an otherwise identical non-shadow copy on `raid`
-- [ ] PvP is IV-rank aware: the fixture's rank-1 Great League IV spread scores higher on `great` than a 100% IV copy of the same species
-- [ ] Weights come from `config/weights.toml` (raid highest by default). Swapping weights in a temp config changes the composite ranking as expected.
-- [ ] `mega_potential` is true for a fixture species with a strong mega form (scored from the mega's stats) and false for a species with no mega
-- [ ] Running the command twice produces byte-identical JSON
-- [ ] All tests pass
-- [ ] Lint clean
+- [x] `pogo-triage score --input tests/fixtures/pokegenie_sample.csv --offline --json out.json` exits 0 and writes, for every record, `raid`, `gym`, `great`, `ultra`, `master`, `composite` and `mega_potential`
+- [x] Ordering checks on fixture records: a known top-tier raid attacker outscores a known weak species on `raid`, and a shadow copy outscores an otherwise identical non-shadow copy on `raid`
+- [x] PvP is IV-rank aware: the fixture's rank-1 Great League IV spread scores higher on `great` than a 100% IV copy of the same species
+- [x] Weights come from `config/weights.toml` (raid highest by default). Swapping weights in a temp config changes the composite ranking as expected.
+- [x] `mega_potential` is true for a fixture species with a strong mega form (scored from the mega's stats) and false for a species with no mega
+- [x] Running the command twice produces byte-identical JSON
+- [x] All tests pass
+- [x] Lint clean
 
 ### Files to Create or Modify
 
