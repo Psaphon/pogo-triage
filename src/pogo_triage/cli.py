@@ -1,5 +1,6 @@
 """Command-line interface."""
 
+import json
 import logging
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from pogo_triage.pokegenie import (
     parse_file,
     summarize,
 )
+from pogo_triage.scoring import Scorer, ScoringError, load_scoring_config
 from pogo_triage.sources import SourceError
 from pogo_triage.sources.gamemaster import fetch_gamemaster
 from pogo_triage.sources.pvpoke import fetch_rankings
@@ -95,3 +97,78 @@ def stats(species: str, offline: bool, cache_dir: Path | None) -> None:
             f"mega: {mega.name} atk {mega.attack} def {mega.defense} hp {mega.stamina} "
             f"({'/'.join(mega.types)})"
         )
+
+
+@main.command()
+@click.option(
+    "--input",
+    "input_path",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Poke Genie CSV export.",
+)
+@click.option(
+    "--json",
+    "json_path",
+    type=click.Path(dir_okay=False, path_type=Path),
+    help="Write per-record scores to this JSON file.",
+)
+@click.option("--offline", is_flag=True, help="Read only the cache; make no requests.")
+@click.option(
+    "--cache-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    help="Cache directory (default: $POGO_CACHE_DIR or .cache/pogo-triage).",
+)
+@click.option(
+    "--weights",
+    "weights_path",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Weights config (default: $POGO_WEIGHTS_CONFIG or config/weights.toml).",
+)
+@click.option(
+    "--columns",
+    "columns_path",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Column alias config (default: config/pokegenie_columns.toml).",
+)
+def score(
+    input_path: Path,
+    json_path: Path | None,
+    offline: bool,
+    cache_dir: Path | None,
+    weights_path: Path | None,
+    columns_path: Path | None,
+) -> None:
+    """Score every record for raids, gym defense, PvP leagues and mega potential."""
+    try:
+        records = parse_file(input_path, load_column_config(columns_path))
+        scorer = Scorer(
+            fetch_gamemaster(cache_dir=cache_dir, offline=offline),
+            fetch_rankings(cache_dir=cache_dir, offline=offline),
+            load_scoring_config(weights_path),
+        )
+    except (PokeGenieError, SourceError, ScoringError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    results = scorer.score_all(records)
+    if json_path is not None:
+        rows = [
+            {
+                "species": r.species,
+                "form": r.form,
+                "cp": r.cp,
+                "atk_iv": r.atk_iv,
+                "def_iv": r.def_iv,
+                "sta_iv": r.sta_iv,
+                "shadow": r.shadow,
+                **s.as_dict(),
+            }
+            for r, s in zip(records, results, strict=True)
+        ]
+        payload = {"count": len(rows), "records": rows}
+        json_path.write_text(
+            json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    click.echo(f"{len(results)} records scored")
+    click.echo(f"unknown species: {sum(not s.species_known for s in results)}")
+    click.echo(f"mega potential: {sum(s.mega_potential for s in results)}")

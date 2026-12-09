@@ -1,0 +1,76 @@
+# Scoring weights and heuristic parameters. Override the file location with
+# POGO_WEIGHTS_CONFIG or `pogo-triage score --weights`. Every number here is a tunable.
+#
+# All mode scores are 0-100. The composite is the weighted average of the five mode scores;
+# weights are relative (they are normalised by their sum). Raids are weighted highest.
+
+[composite]
+raid = 0.40
+gym = 0.10
+great = 0.20
+ultra = 0.15
+master = 0.15
+
+[mega]
+# A species has `mega_potential` when its best mega form's raid score reaches this value.
+threshold = 60.0
+
+[shadow]
+# Shadow stat multipliers, applied to raid and gym scores.
+attack_multiplier = 1.2
+defense_multiplier = 0.8333
+
+[pvp]
+# CP caps per league; 0 means uncapped (Master League).
+cap_great = 1500
+cap_ultra = 2500
+cap_master = 0
+# Highest level considered when finding the best level under a cap.
+max_level = 50
+# League score = PvPoke ranking score x max(0, 1 - sensitivity x (1 - IV quality)), where IV
+# quality is the spread's stat product as a fraction of the rank-1 spread's. A spread 5% below
+# the best loses 40% of the score at the default.
+iv_sensitivity = 8.0
+
+[raid]
+# There is no public raid-rankings API, so the raid score is an in-repo heuristic:
+#   raw = attack x moveset damage-per-turn x (defense x HP) ^ bulk_exponent
+# using IVs at `reference_level` (potential, not current investment), the record's actual moves,
+# STAB and the type weights below. PvPoke move data is the only public source, so damage per
+# turn is a PvP-derived proxy. score = min(100, 100 x raw / reference_raw).
+reference_level = 40
+bulk_exponent = 0.35
+reference_raw = 136000.0
+stab_multiplier = 1.2
+# One PvP turn in milliseconds, used to turn move cooldowns into turns.
+turn_ms = 500
+# Applied when the record's moves are missing from the gamemaster and the species' best learnable
+# moveset is used instead.
+unresolved_moves_factor = 0.85
+
+[raid.type_weights]
+# Attacking-type multiplier for coverage against a typical boss spread. Unlisted types are 1.0.
+ground = 1.08
+fighting = 1.08
+dragon = 1.08
+rock = 1.05
+fire = 1.05
+water = 1.05
+electric = 1.05
+ice = 1.05
+ghost = 1.05
+dark = 1.05
+
+[gym]
+# Gym defence rewards bulk, with a little weight on damage:
+#   raw = defense x HP x (attack x damage-per-turn) ^ attack_exponent
+# score = min(100, 100 x raw / reference_raw)
+attack_exponent = 0.2
+reference_raw = 250000.0
+
+[gym.type_weights]
+# Defending-type multiplier for resistances against common attackers. Unlisted types are 1.0.
+steel = 1.1
+fairy = 1.05
+dragon = 1.05
+water = 1.05
