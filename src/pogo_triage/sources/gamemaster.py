@@ -58,6 +58,7 @@ class Species:
     fast_moves: tuple[str, ...]
     charged_moves: tuple[str, ...]
     is_mega: bool
+    tags: tuple[str, ...] = ()
 
     @property
     def base_id(self) -> str:
@@ -130,6 +131,7 @@ def _parse_species(entry: dict, position: int) -> Species:
         fast_moves=tuple(entry["fastMoves"]),
         charged_moves=tuple(entry["chargedMoves"]),
         is_mega="mega" in tags,
+        tags=tuple(str(t) for t in tags),
     )
 
 

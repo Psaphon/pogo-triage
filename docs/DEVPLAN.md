@@ -225,7 +225,7 @@ Per-Pokémon scores for raids, gym defense and three PvP leagues, a weighted com
 
 **Branch:** `feature/verdicts-and-safeguards`
 **Depends on:** scoring-engine
-**Status:** Not Started
+**Status:** In Progress
 **Requires:** ai
 
 ### Goal
@@ -234,13 +234,13 @@ Turn scores into keep/invest/transfer verdicts with reasons, duplicate ranking, 
 
 ### Acceptance Criteria
 
-- [ ] `pogo-triage triage --input <fixture> --offline --json out.json` exits 0, and every record has `verdict` (`keep` / `invest` / `transfer`) and a non-empty `reason`
-- [ ] A fixture species with three copies: the best copy is `keep` or `invest`, and the worst unprotected copy is `transfer`
-- [ ] The only copy of a species is never `transfer` while the `last_copy` safeguard is on (the default)
-- [ ] Every safeguarded fixture record (shiny, lucky, 100% IV, costume, shadow, legendary/mythical) has a verdict other than `transfer` and a `warnings` list. Turning a safeguard off in a temp config lets that record become `transfer`.
-- [ ] Each `invest` record carries a target level and a cost equal to `cost_to_level()` for that record
-- [ ] All tests pass
-- [ ] Lint clean
+- [x] `pogo-triage triage --input <fixture> --offline --json out.json` exits 0, and every record has `verdict` (`keep` / `invest` / `transfer`) and a non-empty `reason`
+- [x] A fixture species with three copies: the best copy is `keep` or `invest`, and the worst unprotected copy is `transfer`
+- [x] The only copy of a species is never `transfer` while the `last_copy` safeguard is on (the default)
+- [x] Every safeguarded fixture record (shiny, lucky, 100% IV, costume, shadow, legendary/mythical) has a verdict other than `transfer` and a `warnings` list. Turning a safeguard off in a temp config lets that record become `transfer`.
+- [x] Each `invest` record carries a target level and a cost equal to `cost_to_level()` for that record
+- [x] All tests pass
+- [x] Lint clean
 
 ### Files to Create or Modify
 
