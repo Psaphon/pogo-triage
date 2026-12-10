@@ -74,3 +74,38 @@ steel = 1.1
 fairy = 1.05
 dragon = 1.05
 water = 1.05
+
+[verdict]
+# Composite score (0-100) at or above which a copy is worth keeping.
+keep_score = 40.0
+# A copy scoring this much in any one mode (raid, gym or a league) is kept as a specialist.
+specialist_score = 70.0
+# Most copies of one species (form-aware) kept on score alone: the best by composite, and the
+# best in each specialist mode.
+max_copies = 2
+
+[invest]
+# A best copy is an invest pick when its strongest mode reaches `min_score`, it is below the
+# target level for that mode, and the Stardust to get there is at most `max_stardust`.
+min_score = 60.0
+max_stardust = 400000
+
+[invest.target_levels]
+# Target level by the record's strongest mode.
+raid = 40.0
+gym = 30.0
+great = 25.0
+ultra = 40.0
+master = 50.0
+
+[safeguards]
+# A safeguarded record is never a transfer: the verdict becomes keep, with a warning.
+# Set one to false to let such a record be a transfer.
+shiny = true
+lucky = true
+hundo = true
+costume = true
+shadow = true
+legendary = true  # legendary and mythical species
+# Never transfer the only copy of a species. Warns only when it changes a verdict.
+last_copy = true
