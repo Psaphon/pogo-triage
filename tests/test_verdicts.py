@@ -8,7 +8,7 @@ import pytest
 from click.testing import CliRunner
 
 from pogo_triage.cli import main
-from pogo_triage.costs import cost_to_level, load_cost_table
+from pogo_triage.costs import cost_to_level, cp, load_cost_table
 from pogo_triage.models import PokemonRecord
 from pogo_triage.pokegenie import load_column_config, parse_file
 from pogo_triage.scoring import DEFAULT_WEIGHTS_PATH, Scorer
@@ -210,3 +210,24 @@ def test_triage_logging_never_contains_species(cache, tmp_path, caplog):
     for name in ("Mewtwo", "Marill", "Bulbasaur", "mewtwo"):
         assert name not in caplog.text
         assert name not in result.output
+
+
+def test_league_invest_never_passes_the_cp_cap():
+    # A fixed target (level 50 here) would push the Pokémon past 1500 CP and out of the
+    # league. Check the pick against the CP formula, not against the verdict code.
+    great = {"azumarill": {"speciesId": "azumarill", "score": 95.0}}
+    league_scorer = Scorer(GM, {**RANKINGS, "great": great})
+    record = PokemonRecord(species="Azumarill", cp=900, atk_iv=0, def_iv=15, sta_iv=15, level=20.0)
+    targets = {"raid": 40.0, "gym": 30.0, "great": 50.0, "ultra": 50.0, "master": 50.0}
+    config = dataclasses.replace(
+        load_verdict_config(),
+        target_levels=targets,
+        invest_min_score=0.0,
+        invest_max_stardust=10**9,
+    )
+    _, (verdict,) = triage(league_scorer, [record], config)
+    assert verdict.verdict == "invest" and verdict.reason.startswith("best great ")
+    species = league_scorer.resolve_species(record)
+    ivs = (record.atk_iv, record.def_iv, record.sta_iv)
+    assert cp(species, verdict.target_level, ivs) <= 1500
+    assert cp(species, verdict.target_level + 0.5, ivs) > 1500

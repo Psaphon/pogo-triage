@@ -8,6 +8,7 @@ attach a warning.
 import logging
 import os
 import tomllib
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -27,6 +28,8 @@ logger = logging.getLogger(__name__)
 KEEP, INVEST, TRANSFER = "keep", "invest", "transfer"
 SAFEGUARDS = ("shiny", "lucky", "hundo", "costume", "shadow", "legendary", "last_copy")
 _PROTECTED_TAGS = ("legendary", "mythical")
+# Highest level under a league's CP cap for a record (None when the mode has no cap).
+CapLevel = Callable[[PokemonRecord, str], float | None]
 
 
 class VerdictError(ValueError):
@@ -107,13 +110,25 @@ def _strongest_mode(scores: Scores) -> str:
 
 
 def _invest_pick(
-    record: PokemonRecord, scores: Scores, config: VerdictConfig, table: CostTable
+    record: PokemonRecord,
+    scores: Scores,
+    config: VerdictConfig,
+    table: CostTable,
+    cap_level: CapLevel | None = None,
 ) -> tuple[float, PowerUpCost, str] | None:
-    """Target level, cost and mode when powering this record up is worthwhile and affordable."""
+    """Target level, cost and mode when powering this record up is worthwhile and affordable.
+
+    For a capped league the target never passes the highest level whose CP stays under the
+    cap for this record's IVs: powering past it would push the Pokémon out of the league.
+    """
     mode = _strongest_mode(scores)
     if getattr(scores, mode) < config.invest_min_score or record.level is None:
         return None
     target = config.target_levels[mode]
+    if cap_level is not None:
+        limit = cap_level(record, mode)
+        if limit is not None:
+            target = min(target, limit)
     if record.level >= target:
         return None
     try:
@@ -143,6 +158,7 @@ def assign_verdicts(
     species: list[Species | None],
     config: VerdictConfig,
     table: CostTable,
+    cap_level: CapLevel | None = None,
 ) -> list[Verdict]:
     """One verdict per record, in input order."""
     groups: dict[tuple[str, str], list[int]] = {}
@@ -156,7 +172,17 @@ def assign_verdicts(
     specialities = _specialities(groups, scores, config)
 
     return [
-        _judge(record, scores[i], species[i], rank[i], size[i], specialities.get(i), config, table)
+        _judge(
+            record,
+            scores[i],
+            species[i],
+            rank[i],
+            size[i],
+            specialities.get(i),
+            config,
+            table,
+            cap_level,
+        )
         for i, record in enumerate(records)
     ]
 
@@ -184,6 +210,7 @@ def _judge(
     speciality: str | None,
     config: VerdictConfig,
     table: CostTable,
+    cap_level: CapLevel | None = None,
 ) -> Verdict:
     warnings = _protections(record, species, config)
     if not scores.species_known:
@@ -191,7 +218,7 @@ def _judge(
         return Verdict(KEEP, "unrecognised species; check it by hand", warnings)
 
     if rank == 1:
-        pick = _invest_pick(record, scores, config, table)
+        pick = _invest_pick(record, scores, config, table, cap_level)
         if pick:
             target, cost, mode = pick
             reason = (
@@ -227,7 +254,17 @@ def triage(
     config = config or load_verdict_config()
     scores = scorer.score_all(records)
     species = [scorer.resolve_species(r) for r in records]
-    verdicts = assign_verdicts(records, scores, species, config, scorer.table)
+    by_record = {id(r): s for r, s in zip(records, species, strict=True)}
+
+    def cap_level(record: PokemonRecord, mode: str) -> float | None:
+        cap = scorer.config.league_caps.get(mode)
+        found = by_record.get(id(record))
+        if cap is None or found is None:
+            return None
+        ivs = (record.atk_iv, record.def_iv, record.sta_iv)
+        return scorer.ranker.rank(found, ivs, cap).level
+
+    verdicts = assign_verdicts(records, scores, species, config, scorer.table, cap_level)
     logger.info(
         "verdicts: %s",
         ", ".join(f"{v}={sum(x.verdict == v for x in verdicts)}" for v in (KEEP, INVEST, TRANSFER)),
