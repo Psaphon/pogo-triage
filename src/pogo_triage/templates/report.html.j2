@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pokémon GO triage, {{ today }}</title>
+<style>
+:root { color-scheme: light dark; --bg: #f4f5f7; --card: #fff; --text: #16181d; --muted: #5b6170;
+  --line: #d9dce3; --keep: #1d6fb8; --invest: #1f7a3d; --transfer: #b3261e; --warn: #8a5a00;
+  --warn-bg: #fff4d6; --mega: #7a2fa0; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111317; --card: #1b1e24; --text: #eceef2; --muted: #a2a9b8; --line: #30343d;
+    --keep: #6db7f5; --invest: #6fd08c; --transfer: #ff8a80; --warn: #ffcc66; --warn-bg: #2e2715;
+    --mega: #d69cf2; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px; background: var(--bg); color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main, header { max-width: 960px; margin: 0 auto; }
+h1 { font-size: 1.35rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 24px 0 8px; }
+p { margin: 4px 0; }
+a { color: var(--keep); }
+nav { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+nav a { padding: 6px 0; }
+.muted { color: var(--muted); font-size: 0.875rem; }
+ul.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;
+  grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { ul.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--keep);
+  border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
+.card.invest { border-left-color: var(--invest); }
+.card.transfer { border-left-color: var(--transfer); }
+.card.warning { background: var(--warn-bg); border-color: var(--warn);
+  border-left-width: 5px; }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.name { font-weight: 600; }
+.badge { display: inline-block; border: 1px solid currentColor; border-radius: 999px;
+  padding: 0 8px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+.badge.keep { color: var(--keep); }
+.badge.invest { color: var(--invest); }
+.badge.transfer { color: var(--transfer); }
+.badge.mega { color: var(--mega); }
+.warnings { margin: 4px 0 0; padding-left: 1.2em; color: var(--warn); font-weight: 600;
+  font-size: 0.875rem; }
+</style>
+</head>
+<body>
+{% macro card(e) %}
+<li class="card {{ e.verdict.verdict }}{% if e.verdict.warnings %} warning{% endif %}" data-record="{{ e.index }}">
+  <div class="title">
+    <span class="badge {{ e.verdict.verdict }}">{{ e.verdict.verdict }}</span>
+    <span class="name">{{ e.record.species }}{% if e.record.form %} ({{ e.record.form }}){% endif %}</span>
+    {% if e.record.nickname %}
+    <span class="muted">“{{ e.record.nickname }}”</span>
+    {% endif %}
+    {% if e.scores.mega_potential %}
+    <span class="badge mega">Mega potential</span>
+    {% endif %}
+  </div>
+  <p>{{ e.verdict.reason }}</p>
+  {% if e.verdict.cost %}
+  <p>Cost to level {{ "%g"|format(e.verdict.target_level) }}: {{ "{:,}".format(e.verdict.cost.stardust) }} Stardust, {{ e.verdict.cost.candy }} Candy{% if e.verdict.cost.xl_candy %}, {{ e.verdict.cost.xl_candy }} XL Candy{% endif %}</p>
+  {% endif %}
+  {% if e.verdict.warnings %}
+  <ul class="warnings">
+    {% for warning in e.verdict.warnings %}
+    <li>{{ warning }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="muted">CP {{ e.record.cp }}{% if e.record.level is not none %} · level {{ "%g"|format(e.record.level) }}{% endif %} · IV {{ e.record.atk_iv }}/{{ e.record.def_iv }}/{{ e.record.sta_iv }}{% if e.record.shiny %} · shiny{% endif %}{% if e.record.lucky %} · lucky{% endif %}{% if e.record.shadow %} · shadow{% endif %}{% if e.record.purified %} · purified{% endif %}{% if e.record.costume %} · costume{% endif %}{% if e.record.catch_date %} · caught {{ e.record.catch_date.isoformat() }}{% endif %}</p>
+  {% if e.scores.species_known %}
+  <p class="muted">Raid {{ "%.0f"|format(e.scores.raid) }} · Gym {{ "%.0f"|format(e.scores.gym) }} · Great {{ "%.0f"|format(e.scores.great) }} · Ultra {{ "%.0f"|format(e.scores.ultra) }} · Master {{ "%.0f"|format(e.scores.master) }}</p>
+  {% endif %}
+</li>
+{% endmacro %}
+<header>
+  <h1>Pokémon GO triage</h1>
+  <p class="muted">Generated for {{ today }} · {{ collection|length }} Pokémon: {{ counts.transfer }} transfer, {{ counts.invest }} invest, {{ counts.keep }} keep</p>
+  <p class="muted">Recommendations only. Raid and gym scores are heuristics; check warnings before you transfer.</p>
+  <nav>
+    <a href="#new-catches">New catches ({{ new|length }})</a>
+    <a href="#collection">Collection ({{ collection|length }})</a>
+  </nav>
+</header>
+<main>
+  <section id="new-catches">
+    <h2>New catches</h2>
+    <p class="muted">Caught in the last {{ since_days }} days, transfer candidates first.</p>
+    {% if new %}
+    <ul class="cards">
+      {% for e in new %}
+      {{ card(e) }}
+      {%- endfor %}
+    </ul>
+    {% else %}
+    <p>No new catches in this period.</p>
+    {% endif %}
+  </section>
+  <section id="collection">
+    <h2>Whole collection</h2>
+    {% if collection %}
+    <ul class="cards">
+      {% for e in collection %}
+      {{ card(e) }}
+      {%- endfor %}
+    </ul>
+    {% else %}
+    <p>The export holds no Pokémon.</p>
+    {% endif %}
+    <p class="muted">PvP rankings and game data: <a href="https://github.com/pvpoke/pvpoke">PvPoke</a>.</p>
+  </section>
+</main>
+</body>
+</html>
