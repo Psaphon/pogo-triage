@@ -345,6 +345,7 @@ A `workflow_dispatch` workflow that fetches the gist, runs the pipeline and depl
 - [ ] `tests/test_workflow.py` parses `.github/workflows/triage.yml` with PyYAML and asserts: the only trigger is `workflow_dispatch`; `permissions` is `contents: read`; there is no `actions/upload-artifact` step; and secrets are referenced only in the run and deploy steps
 - [ ] The workflow installs from `pyproject.toml`, runs `pogo-triage run --gist --out dist/`, and deploys `dist/` with a pinned `wrangler pages deploy`
 - [ ] CI runs `actionlint` on `.github/workflows/`
+- [ ] The workflow's install works with the default config paths: either `pip install -e .`, or ship `config/*.toml` as package data and resolve the defaults from the package. A plain `pip install .` currently fails with `FileNotFoundError: .../lib/python3.x/config/weights.toml`, because `DEFAULT_*_PATH` in `scoring.py`, `costs.py`, `pokegenie.py` and `sources/__init__.py` point at the repo checkout
 - [ ] `docs/SETUP.md` covers the gist, the PAT, the Pages project, the scoped API token, the four Actions secrets, and the Access application, step by step and doable from a phone
 - [ ] [HUMAN] Cloudflare Pages project, scoped token and Access application (email one-time PIN, one address) created; `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` stored as secrets
 - [ ] [HUMAN] From the GitHub app, dispatch the workflow; it goes green; the report opens on the phone after the Access PIN, reads without horizontal scrolling, and the new-catch counts match the app
