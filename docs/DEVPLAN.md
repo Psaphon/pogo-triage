@@ -261,7 +261,7 @@ Turn scores into keep/invest/transfer verdicts with reasons, duplicate ranking, 
 
 **Branch:** `feature/html-report`
 **Depends on:** verdicts-and-safeguards
-**Status:** Not Started
+**Status:** Merged (#12)
 **Requires:** ai
 
 ### Goal
@@ -270,14 +270,14 @@ A mobile-first, self-contained HTML report: new-catch triage first, whole collec
 
 ### Acceptance Criteria
 
-- [ ] `pogo-triage run --input <fixture> --offline --out dist/ --today 2026-10-04` exits 0 and writes `dist/index.html`
-- [ ] Parsed with `html.parser`, the new-catches section contains exactly the fixture records caught within `--since-days` (default 7), with transfer candidates listed first
-- [ ] Parsed output: every safeguarded record's element carries the warning class, and every `mega_potential` record carries the mega badge
-- [ ] Parsed output has no `<script src>` and no external `<link rel="stylesheet">`
-- [ ] A fixture nickname containing `<script>` comes out escaped (Jinja2 autoescape on)
-- [ ] Logs captured during `run` at the default level contain no fixture species names, nicknames or IVs
-- [ ] All tests pass
-- [ ] Lint clean
+- [x] `pogo-triage run --input <fixture> --offline --out dist/ --today 2026-10-04` exits 0 and writes `dist/index.html`
+- [x] Parsed with `html.parser`, the new-catches section contains exactly the fixture records caught within `--since-days` (default 7), with transfer candidates listed first
+- [x] Parsed output: every safeguarded record's element carries the warning class, and every `mega_potential` record carries the mega badge
+- [x] Parsed output has no `<script src>` and no external `<link rel="stylesheet">`
+- [x] A fixture nickname containing `<script>` comes out escaped (Jinja2 autoescape on)
+- [x] Logs captured during `run` at the default level contain no fixture species names, nicknames or IVs
+- [x] All tests pass
+- [x] Lint clean
 
 ### Files to Create or Modify
 

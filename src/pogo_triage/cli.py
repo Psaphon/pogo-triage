@@ -2,6 +2,7 @@
 
 import json
 import logging
+from datetime import UTC, datetime
 from pathlib import Path
 
 import click
@@ -14,6 +15,7 @@ from pogo_triage.pokegenie import (
     parse_file,
     summarize,
 )
+from pogo_triage.report import ReportError, load_since_days, render, write_report
 from pogo_triage.scoring import Scorer, Scores, ScoringError, load_scoring_config
 from pogo_triage.sources import SourceError
 from pogo_triage.sources.gamemaster import fetch_gamemaster
@@ -22,6 +24,7 @@ from pogo_triage.verdicts import (
     INVEST,
     KEEP,
     TRANSFER,
+    Verdict,
     VerdictError,
     load_verdict_config,
     triage,
@@ -209,6 +212,15 @@ def score(
     click.echo(f"mega potential: {sum(s.mega_potential for s in results)}")
 
 
+def _verdict_rows(
+    records: list[PokemonRecord], scores: list[Scores], verdicts: list[Verdict]
+) -> list[dict]:
+    return [
+        {**_row(r, s), "level": r.level, **v.as_dict()}
+        for r, s, v in zip(records, scores, verdicts, strict=True)
+    ]
+
+
 @main.command("triage")
 @_scoring_options
 def triage_command(
@@ -227,12 +239,55 @@ def triage_command(
         raise click.ClickException(str(exc)) from exc
     scores, verdicts = triage(scorer, records, config)
     if json_path is not None:
-        rows = [
-            {**_row(r, s), "level": r.level, **v.as_dict()}
-            for r, s, v in zip(records, scores, verdicts, strict=True)
-        ]
-        _write_json(json_path, rows)
+        _write_json(json_path, _verdict_rows(records, scores, verdicts))
     click.echo(f"{len(records)} records triaged")
     for name in (KEEP, INVEST, TRANSFER):
         click.echo(f"{name}: {sum(v.verdict == name for v in verdicts)}")
     click.echo(f"with warnings: {sum(bool(v.warnings) for v in verdicts)}")
+
+
+@main.command()
+@_scoring_options
+@click.option(
+    "--out",
+    "out_dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=Path("dist"),
+    show_default=True,
+    help="Directory the report is written to, as index.html.",
+)
+@click.option(
+    "--today",
+    type=click.DateTime(formats=["%Y-%m-%d"]),
+    help="Run date, YYYY-MM-DD (default: today in UTC).",
+)
+@click.option(
+    "--since-days",
+    type=click.IntRange(min=0),
+    help="Age in days up to which a catch is new (default: [report] since_days, 7).",
+)
+def run(
+    input_path: Path,
+    json_path: Path | None,
+    offline: bool,
+    cache_dir: Path | None,
+    weights_path: Path | None,
+    columns_path: Path | None,
+    out_dir: Path,
+    today: datetime | None,
+    since_days: int | None,
+) -> None:
+    """Triage an export and write the HTML report."""
+    try:
+        config = load_verdict_config(weights_path)
+        if since_days is None:
+            since_days = load_since_days(weights_path)
+        records, scorer = _load_scorer(input_path, offline, cache_dir, weights_path, columns_path)
+    except (PokeGenieError, SourceError, ScoringError, VerdictError, ReportError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    scores, verdicts = triage(scorer, records, config)
+    if json_path is not None:
+        _write_json(json_path, _verdict_rows(records, scores, verdicts))
+    run_date = today.date() if today else datetime.now(UTC).date()
+    write_report(render(records, scores, verdicts, run_date, since_days), out_dir)
+    click.echo(f"report written for {len(records)} records")

@@ -109,3 +109,8 @@ shadow = true
 legendary = true  # legendary and mythical species
 # Never transfer the only copy of a species. Warns only when it changes a verdict.
 last_copy = true
+
+[report]
+# A record caught this many days before the run date (or fewer) is listed as a new catch.
+# Override per run with `pogo-triage run --since-days`.
+since_days = 7

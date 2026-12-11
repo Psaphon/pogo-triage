@@ -1,0 +1,12 @@
+Name,Form,Nickname,CP,Level Min,Atk IV,Def IV,Sta IV,Quick Move,Charge Move,Charge Move 2,Catch Date,Shiny,Lucky,Shadow,Purified,Costume
+Mewtwo,,,3100,30,15,15,15,Psycho Cut,Focus Blast,,2026-10-04,0,0,0,0,0
+Marill,,Bubbles,200,20,12,13,12,Bubble,Aqua Tail,,2026-10-03,0,0,0,0,0
+Marill,,,100,10,1,2,3,Bubble,Aqua Tail,,2026-10-02,0,0,0,0,0
+Marill,,,90,10,2,1,0,Bubble,Aqua Tail,,2026-09-27,0,0,0,0,0
+Marill,,,90,10,3,1,2,Bubble,Aqua Tail,,2026-09-26,0,0,0,0,0
+Marill,,Sparkle,90,10,1,0,2,Bubble,Aqua Tail,,2026-10-01,1,0,0,0,0
+Charizard,,<script>alert(1)</script>,2500,30,14,14,13,Fire Spin,Blast Burn,,2024-01-01,0,0,0,0,0
+Charizard,,,900,12,4,5,6,Fire Spin,Blast Burn,,,0,0,1,0,0
+Bulbasaur,,,100,10,2,2,4,Vine Whip,Seed Bomb,,2024-04-01,0,0,0,0,0
+Testmon,,,10,1,3,4,5,Tackle,Swift,,2026-10-05,0,0,0,0,0
+Brokenmon,,Oopsie,abc,10,6,7,8,Tackle,Swift,,2026-10-04,0,0,0,0,0
