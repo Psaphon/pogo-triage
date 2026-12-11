@@ -261,7 +261,7 @@ Turn scores into keep/invest/transfer verdicts with reasons, duplicate ranking, 
 
 **Branch:** `feature/html-report`
 **Depends on:** verdicts-and-safeguards
-**Status:** In Progress
+**Status:** Merged (#12)
 **Requires:** ai
 
 ### Goal
